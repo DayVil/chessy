@@ -5,13 +5,22 @@ public enum PositionError: Error {
 }
 
 public struct Position {
-	let rank: Int8  // 1 ... 8
-	let file: Int8  // a ... h
+	let rank: Int  // 1 ... 8
+	let file: Int  // a ... h
 
 	static let validFileRange = (UnicodeScalar("a").value...UnicodeScalar("h").value)
 		.compactMap { UnicodeScalar($0) }
 		.map { Character($0) }
-	static let validRankRange = (1...8).map { $0 }
+	static let validRankRange = (1...Self.bound).map { $0 }
+	static let bound = 8
+
+	public init(rank: Int, file: Int) {
+		assert(0 <= rank && rank < 8)
+		assert(0 <= file && file < 8)
+
+		self.rank = rank
+		self.file = file
+	}
 }
 
 extension Position {
@@ -37,17 +46,40 @@ extension Position {
 			fatalError("This should be unreachable")
 		}
 
-		self.file = Int8(fileIndex)
-		self.rank = Int8(rankC - 1)
+		self.file = Int(fileIndex)
+		self.rank = Int(rankC - 1)
 	}
 
 	public var algebraicNotation: String {
-		let aRank = Int(self.rank) + 1
-		let aFile = Self.validFileRange[Int(self.file)]
+		let aRank = self.rank + 1
+		let aFile = Self.validFileRange[self.file]
 
 		let notation = "\(aFile)\(aRank)"
 		assert(notation.count == 2)
 		return notation
+	}
+
+	public func advance(_ amount: Int = 1) -> Self {
+		if amount == 0 {
+			return self
+		}
+
+		var pos = self
+		for _ in 0..<amount {
+			guard let next = pos.increment() else { return pos }
+			pos = next
+		}
+
+		return pos
+	}
+
+	func increment() -> Self? {
+		if self.file == 7 {
+			guard self.rank > 0 else { return nil }
+			return Self(rank: self.rank - 1, file: 0)
+		}
+
+		return Self(rank: self.rank, file: self.file + 1)
 	}
 }
 
