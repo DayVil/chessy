@@ -41,7 +41,7 @@ extension ChessBoard {
 						initPos = initPos.advance()
 					}
 				} else {
-					let piece = try createPiece(char: graphen)
+					let piece = try createPiece(char: graphen, position: initPos)
 					squares.append(Square(position: initPos, piece: piece))
 					initPos = initPos.advance()
 				}
@@ -53,6 +53,12 @@ extension ChessBoard {
 			throw ChessBoardError.wrongNumberOfSquares
 		}
 		return Self(board: squares)
+	}
+
+	public func fetchFromPos(pos: Position) -> Square {
+		let square = self.board.first(where: { square in square.position == pos })
+		assert(square != nil)
+		return square!
 	}
 }
 

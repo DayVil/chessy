@@ -15,8 +15,8 @@ public struct Position {
 	static let bound = 8
 
 	public init(rank: Int, file: Int) {
-		assert(0 <= rank && rank < 8)
-		assert(0 <= file && file < 8)
+		assert(0 <= rank && rank < Self.bound)
+		assert(0 <= file && file < Self.bound)
 
 		self.rank = rank
 		self.file = file
