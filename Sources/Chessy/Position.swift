@@ -50,6 +50,11 @@ extension Position {
 		self.rank = Int(rankC - 1)
 	}
 
+	public static func generateMultiple(_ notations: String...) throws -> [Position] {
+		let positions = try notations.map { try Position(algebraicNotation: $0) }
+		return positions
+	}
+
 	public var algebraicNotation: String {
 		let aRank = self.rank + 1
 		let aFile = Self.validFileRange[self.file]

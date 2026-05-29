@@ -81,6 +81,37 @@ func castHorizontal(from pos: Position, chessBoard: ChessBoard) -> [Position] {
 	return positions
 }
 
+func castVertical(from pos: Position, chessBoard: ChessBoard) -> [Position] {
+	var positions: [Position] = .init()
+	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
+
+	let file = pos.file
+	var runningRank = pos.rank - 1
+	while 0 <= runningRank {
+		defer { runningRank -= 1 }
+
+		let newPos = Position(rank: runningRank, file: file)
+		let square = chessBoard.fetchFromPos(pos: newPos)
+		if appendPos(moves: &positions, square: square, myColor: color) {
+			break
+		}
+	}
+
+	runningRank = pos.rank + 1
+	while runningRank < Position.bound {
+		defer { runningRank += 1 }
+
+		let newPos = Position(rank: runningRank, file: file)
+		let square = chessBoard.fetchFromPos(pos: newPos)
+		if appendPos(moves: &positions, square: square, myColor: color) {
+			break
+		}
+	}
+
+	positions.sort(by: { p1, p2 in p1.rank > p2.rank })
+	return positions
+}
+
 func appendPos(moves: inout [Position], square: Square, myColor: Color?) -> Bool {
 	let newPos = square.position
 	guard let squareColor = square.piece?.color else {
