@@ -45,5 +45,39 @@ import Testing
 		let projectKnightMoves = castVertical(from: knightPos, chessBoard: board)
 		#expect(validVerticalKnightMoves == projectKnightMoves)
 	}
+}
 
+@Suite struct RookTest {
+	//   a b c d e f g h
+	// 8 ♖ · ♗ ♔ · · · ♖
+	// 7 ♙ · · ♙ ♝ ♙ ♞ ♙
+	// 6 ♘ · · · · ♘ · ·
+	// 5 · ♙ ♜ ♞ ♟ · · ♟
+	// 4 · · · · · · ♟ ·
+	// 3 · · · ♟ · · · ·
+	// 2 ♟ · ♟ · ♚ · · ·
+	// 1 ♕ · · · · · ♗ ·
+	let boardState = "r1bk3r/p2pBpNp/n4n2/1pRNP2P/6P1/3P4/P1P1K3/q5b1"
+
+	@Test func movesRookTest() async throws {
+		let board = try ChessBoard.parseFEN(boardState)
+
+		let whiteRookPos = try Position(algebraicNotation: "c5")
+		let whiteRook = try #require(board.fetchFromPos(pos: whiteRookPos).piece)
+		#expect(whiteRook.identifier == "R")
+		let validRookMoves = Set(try Position.generateMultiple("c8", "c7", "c6", "c4", "c3", "b5"))
+		let projectedRookMoves = Set(whiteRook.allowedMoves(board: board))
+		#expect(validRookMoves == projectedRookMoves)
+	}
+
+	@Test func movesBishopTest() async throws {
+		let board = try ChessBoard.parseFEN(boardState)
+
+		let whiteBishopPos = try Position(algebraicNotation: "e7")
+		let whiteBishop = try #require(board.fetchFromPos(pos: whiteBishopPos).piece)
+		#expect(whiteBishop.identifier == "B")
+		let validBishopMoves = Set(try Position.generateMultiple("d8", "f8", "d6", "f6"))
+		let projectedBishopMoves = Set(whiteBishop.allowedMoves(board: board))
+		#expect(projectedBishopMoves == validBishopMoves)
+	}
 }

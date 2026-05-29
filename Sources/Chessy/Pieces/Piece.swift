@@ -113,6 +113,76 @@ func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 	return positions
 }
 
+func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
+	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
+
+	// left-top to right-bottom
+	var positionsLR: [Position] = .init()
+	var runningRank = pos.position.rank + 1
+	var runningFile = pos.position.file - 1
+	while runningFile < Position.bound && runningFile >= 0 {
+		defer {
+			runningFile -= 1
+			runningRank += 1
+		}
+
+		let pos = Position(rank: runningRank, file: runningFile)
+		let square = chessBoard.fetchFromPos(pos: pos)
+		if appendPos(moves: &positionsLR, square: square, myColor: color) {
+			break
+		}
+	}
+
+	runningRank = pos.position.rank - 1
+	runningFile = pos.position.file + 1
+	while 0 <= runningFile && runningFile < Position.bound {
+		defer {
+			runningFile += 1
+			runningRank -= 1
+		}
+
+		let pos = Position(rank: runningRank, file: runningFile)
+		let square = chessBoard.fetchFromPos(pos: pos)
+		if appendPos(moves: &positionsLR, square: square, myColor: color) {
+			break
+		}
+	}
+	positionsLR.sort(by: { p1, p2 in p1.file < p2.file })
+
+	// left-bottom to right-top
+	var positionsBT: [Position] = .init()
+	runningRank = pos.position.rank - 1
+	runningFile = pos.position.file - 1
+	while 0 <= runningRank && 0 <= runningFile {
+		defer {
+			runningFile -= 1
+			runningRank -= 1
+		}
+
+		let pos = Position(rank: runningRank, file: runningFile)
+		let square = chessBoard.fetchFromPos(pos: pos)
+		if appendPos(moves: &positionsBT, square: square, myColor: color) {
+			break
+		}
+	}
+
+	runningRank = pos.position.rank + 1
+	runningFile = pos.position.file + 1
+	while runningRank < Position.bound && runningFile < Position.bound {
+		defer {
+			runningFile += 1
+			runningRank += 1
+		}
+		let newPos = Position(rank: runningRank, file: runningFile)
+		let square = chessBoard.fetchFromPos(pos: newPos)
+		if appendPos(moves: &positionsBT, square: square, myColor: color) { break }
+	}
+	positionsBT.sort(by: { p1, p2 in p1.rank > p2.rank })
+
+	let positions = positionsLR + positionsBT
+	return positions
+}
+
 func appendPos(moves: inout [Position], square: Square, myColor: Color?) -> Bool {
 	let newPos = square.position
 	guard let squareColor = square.piece?.color else {

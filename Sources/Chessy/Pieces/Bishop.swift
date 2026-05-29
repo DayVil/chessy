@@ -15,6 +15,7 @@ extension Bishop: Piece {
 	}
 
 	public func allowedMoves(board: ChessBoard) -> [Position] {
-		return []
+		let moves = castDiagonal(from: self, chessBoard: board)
+		return moves
 	}
 }

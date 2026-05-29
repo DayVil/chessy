@@ -92,7 +92,7 @@ extension Position {
 	}
 }
 
-extension Position: Equatable, Sendable {}
+extension Position: Equatable, Sendable, Hashable {}
 extension Position: Positionable {
 	public var position: Self {
 		self
