@@ -1,7 +1,6 @@
-public protocol Piece {
+public protocol Piece: Positionable {
 	var color: Color { get }
 	var identifier: Character { get }
-	var position: Position { get }
 
 	func allowedMoves() -> [Position]
 }
@@ -15,22 +14,23 @@ public enum PieceError: Error {
 }
 
 // Rook, Knight, Bishop, Queen, King, Pawn
-func createPiece(char: Character, position pos: Position) throws -> any Piece {
+func createPiece<T: Positionable>(char: Character, position: T) throws -> any Piece {
+	let pos = position.position
 	let color: Color = char.isUppercase ? .white : .black
 	let piece: any Piece =
 		switch char.lowercased() {
 		case "r":
-			Rook(creationColor: color, creationPosition: pos)
+			Rook(color: color, position: pos)
 		case "n":
-			Knight(creationColor: color, creationPosition: pos)
+			Knight(color: color, position: pos)
 		case "b":
-			Bishop(creationColor: color, creationPosition: pos)
+			Bishop(color: color, position: pos)
 		case "q":
-			Queen(creationColor: color, creationPosition: pos)
+			Queen(color: color, position: pos)
 		case "k":
-			King(creationColor: color, creationPosition: pos)
+			King(color: color, position: pos)
 		case "p":
-			Pawn(creationColor: color, creationPosition: pos)
+			Pawn(color: color, position: pos)
 		default:
 			throw PieceError.UnknownPiece
 		}
@@ -50,12 +50,12 @@ func colorLetter(char: String, color: Color) -> Character {
 	return Character(char)
 }
 
-func castHorizontal(from pos: Position, chessBoard: ChessBoard) -> [Position] {
+func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
 	var positions: [Position] = .init()
 	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
 
-	let rank = pos.rank
-	var runningFile = pos.file - 1
+	let rank = pos.position.rank
+	var runningFile = pos.position.file - 1
 	while 0 <= runningFile {
 		defer { runningFile -= 1 }
 
@@ -66,7 +66,7 @@ func castHorizontal(from pos: Position, chessBoard: ChessBoard) -> [Position] {
 		}
 	}
 
-	runningFile = pos.file + 1
+	runningFile = pos.position.file + 1
 	while runningFile < Position.bound {
 		defer { runningFile += 1 }
 
@@ -81,12 +81,12 @@ func castHorizontal(from pos: Position, chessBoard: ChessBoard) -> [Position] {
 	return positions
 }
 
-func castVertical(from pos: Position, chessBoard: ChessBoard) -> [Position] {
+func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
 	var positions: [Position] = .init()
 	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
 
-	let file = pos.file
-	var runningRank = pos.rank - 1
+	let file = pos.position.file
+	var runningRank = pos.position.rank - 1
 	while 0 <= runningRank {
 		defer { runningRank -= 1 }
 
@@ -97,7 +97,7 @@ func castVertical(from pos: Position, chessBoard: ChessBoard) -> [Position] {
 		}
 	}
 
-	runningRank = pos.rank + 1
+	runningRank = pos.position.rank + 1
 	while runningRank < Position.bound {
 		defer { runningRank += 1 }
 

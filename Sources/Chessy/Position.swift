@@ -1,5 +1,9 @@
 import Foundation
 
+public protocol Positionable {
+	var position: Position { get }
+}
+
 public enum PositionError: Error {
 	case wrongAlgebraicNotation(reason: String)
 }
@@ -89,3 +93,8 @@ extension Position {
 }
 
 extension Position: Equatable, Sendable {}
+extension Position: Positionable {
+	public var position: Self {
+		self
+	}
+}

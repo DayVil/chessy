@@ -55,8 +55,8 @@ extension ChessBoard {
 		return Self(board: squares)
 	}
 
-	public func fetchFromPos(pos: Position) -> Square {
-		let square = self.board.first(where: { square in square.position == pos })
+	public func fetchFromPos<T: Positionable>(pos: T) -> Square {
+		let square = self.board.first(where: { square in square.position == pos.position })
 		assert(square != nil)
 		return square!
 	}
