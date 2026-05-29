@@ -6,11 +6,15 @@ public struct Bishop {
 }
 
 extension Bishop: Piece {
+	public var value: Int {
+		3
+	}
+
 	public var identifier: Character {
 		colorLetter(char: "b", color: self.color)
 	}
 
-	public func allowedMoves() -> [Position] {
+	public func allowedMoves(board: ChessBoard) -> [Position] {
 		return []
 	}
 }

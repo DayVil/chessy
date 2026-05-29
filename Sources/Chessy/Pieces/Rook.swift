@@ -6,11 +6,18 @@ public struct Rook {
 }
 
 extension Rook: Piece {
+	public var value: Int {
+		5
+	}
+
 	public var identifier: Character {
 		return colorLetter(char: "r", color: self.color)
 	}
 
-	public func allowedMoves() -> [Position] {
-		return []
+	public func allowedMoves(board: ChessBoard) -> [Position] {
+		let horizontal = castHorizontal(from: self, chessBoard: board)
+		let vertical = castVertical(from: self, chessBoard: board)
+		let complete = horizontal + vertical
+		return complete
 	}
 }

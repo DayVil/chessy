@@ -6,11 +6,15 @@ public struct King {
 }
 
 extension King: Piece {
+	public var value: Int {
+		Int.max
+	}
+
 	public var identifier: Character {
 		colorLetter(char: "k", color: self.color)
 	}
 
-	public func allowedMoves() -> [Position] {
+	public func allowedMoves(board: ChessBoard) -> [Position] {
 		return []
 	}
 }

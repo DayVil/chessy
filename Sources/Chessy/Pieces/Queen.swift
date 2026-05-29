@@ -6,11 +6,15 @@ public struct Queen {
 }
 
 extension Queen: Piece {
+	public var value: Int {
+		9
+	}
+
 	public var identifier: Character {
 		colorLetter(char: "q", color: self.color)
 	}
 
-	public func allowedMoves() -> [Position] {
+	public func allowedMoves(board: ChessBoard) -> [Position] {
 		return []
 	}
 }

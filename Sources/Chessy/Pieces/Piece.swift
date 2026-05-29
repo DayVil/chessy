@@ -1,8 +1,9 @@
 public protocol Piece: Positionable {
 	var color: Color { get }
 	var identifier: Character { get }
+	var value: Int { get }
 
-	func allowedMoves() -> [Position]
+	func allowedMoves(board: ChessBoard) -> [Position]
 }
 
 public enum Color {

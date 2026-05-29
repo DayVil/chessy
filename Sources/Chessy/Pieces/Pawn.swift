@@ -6,11 +6,15 @@ public struct Pawn {
 }
 
 extension Pawn: Piece {
+	public var value: Int {
+		1
+	}
+
 	public var identifier: Character {
 		colorLetter(char: "p", color: self.color)
 	}
 
-	public func allowedMoves() -> [Position] {
+	public func allowedMoves(board: ChessBoard) -> [Position] {
 		return []
 	}
 }
