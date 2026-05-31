@@ -1,10 +1,5 @@
 import Foundation
 
-public struct Square {
-	let position: Position
-	var piece: (any Piece)?
-}
-
 public enum ChessBoardError: Error {
 	case notExactAmountOfRanks
 	case wrongNumberOfSquares
@@ -12,13 +7,38 @@ public enum ChessBoardError: Error {
 }
 
 public struct ChessBoard {
-	var board: [Square]
+	var board: [SimplePiece]
+
+	static let BOARD_SIZE = Position.bound * Position.bound
 }
 
 extension ChessBoard {
+	static func emptyBoard() -> Self {
+		let board: [SimplePiece] = Array(repeating: 0, count: Self.BOARD_SIZE)
+		return ChessBoard(board: board)
+	}
+
 	static func defaultBoard() -> Self {
 		let board = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
 		return try! Self.parseFEN(board)
+	}
+
+	static func calculateIdxFromPos(_ position: some Positionable) -> Int {
+		let pos = position.position
+		let idx = pos.rank * Position.bound + pos.file
+		assert(idx < Self.BOARD_SIZE, "Index out of range: MAX: \(Self.BOARD_SIZE) got \(idx)")
+		return idx
+	}
+
+	subscript<T: Positionable>(pos: T) -> SimplePiece {
+		get {
+			let idx = Self.calculateIdxFromPos(pos)
+			return board[idx]
+		}
+		set(simplePosValue) {
+			let idx = Self.calculateIdxFromPos(pos)
+			self.board[idx] = simplePosValue
+		}
 	}
 
 	static func parseFEN(_ board: String) throws -> Self {
@@ -26,56 +46,63 @@ extension ChessBoard {
 		if ranks.count != 8 {
 			throw ChessBoardError.notExactAmountOfRanks
 		}
+		var board = Self.emptyBoard()
 
 		var initPos = Position(rank: 7, file: 0)
-		let squares = try ranks.map { rankSquares in
-			if rankSquares.count <= 0 || rankSquares.count > 8 {
-				throw ChessBoardError.rankWrongAmountOfChars(comment: "'\(rankSquares)'")
+		for rank in ranks {
+			if rank.count <= 0 || rank.count > 8 {
+				throw ChessBoardError.rankWrongAmountOfChars(comment: "'\(rank)'")
 			}
 
-			var squares: [Square] = .init()
-			for graphen in rankSquares {
+			for graphen in rank {
 				if let number = graphen.wholeNumberValue {
 					for _ in 0..<number {
-						squares.append(Square(position: initPos))
+						board[initPos] = 0
 						initPos = initPos.advance()
 					}
 				} else {
-					let piece = try createPiece(char: graphen, position: initPos)
-					squares.append(Square(position: initPos, piece: piece))
+					let piece = try SimplePiece(char: graphen)
+					board[initPos] = piece
 					initPos = initPos.advance()
 				}
 			}
-			return squares
-		}.flatMap { $0 }
-
-		if squares.count != 64 {
-			throw ChessBoardError.wrongNumberOfSquares
 		}
-		return Self(board: squares)
+		return board
 	}
 
-	public func fetchFromPos<T: Positionable>(pos: T) -> Square {
-		let square = self.board.first(where: { square in square.position == pos.position })
-		assert(square != nil)
-		return square!
+	public func rank(idx: Int) -> [(SimplePiece, Position)] {
+		assert(idx < Position.bound)
+
+		let from = idx * Position.bound
+		let to = from + 8
+		let simplePieces = self.board[from..<to]
+
+		var runningVar = from
+		let pieces = simplePieces.map { simplePiece in
+			defer { runningVar += 1 }
+			let pos = Position(rank: idx, file: runningVar - from)
+			return (simplePiece, pos)
+		}
+		return pieces
 	}
 }
 
 extension ChessBoard: CustomStringConvertible {
 	public var description: String {
-		let pieceSymbol: (Square) -> String = { square in
-			guard let piece = square.piece else { return "·" }
+		let pieceSymbol: ((any Piece)?) -> String = { piece in
+			guard let piece = piece else { return "·" }
 			return piece.representation
 		}
 
 		var lines: [String] = ["  a b c d e f g h"]
 		for rank in stride(from: 7, through: 0, by: -1) {
 			let row =
-				board
-				.filter { $0.position.rank == rank }
-				.sorted { $0.position.file < $1.position.file }
-				.map { pieceSymbol($0) }
+				self.rank(idx: rank)
+				.sorted(by: { $0.1.file < $1.1.file })
+				.map {
+					let piece = $0.0.asPiece($0.1)
+					return pieceSymbol(piece)
+				}
 				.joined(separator: " ")
 			lines.append("\(rank + 1) \(row)")
 		}

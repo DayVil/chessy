@@ -1,11 +1,13 @@
-import Foundation
-
 public struct King {
 	public let color: Color
 	public let position: Position
 }
 
 extension King: Piece {
+	public static var binaryRepresentation: UInt8 {
+		0b110
+	}
+
 	public var representation: String {
 		switch self.color {
 		case .black: "♔"
@@ -13,7 +15,7 @@ extension King: Piece {
 		}
 	}
 
-	public var value: Int {
+	public static var value: Int {
 		Int.max
 	}
 

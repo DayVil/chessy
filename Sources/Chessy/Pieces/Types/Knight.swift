@@ -1,24 +1,26 @@
-import Foundation
-
-public struct Pawn {
+public struct Knight {
 	public let color: Color
 	public let position: Position
 }
 
-extension Pawn: Piece {
+extension Knight: Piece {
+	public static var binaryRepresentation: UInt8 {
+		0b011
+	}
+
 	public var representation: String {
 		switch self.color {
-		case .black: "♙"
-		case .white: "♟"
+		case .black: "♘"
+		case .white: "♞"
 		}
 	}
 
-	public var value: Int {
-		1
+	public static var value: Int {
+		3
 	}
 
 	public var identifier: Character {
-		colorLetter(char: "p", color: self.color)
+		colorLetter(char: "n", color: self.color)
 	}
 
 	public func allowedMoves(board: ChessBoard) -> [Position] {

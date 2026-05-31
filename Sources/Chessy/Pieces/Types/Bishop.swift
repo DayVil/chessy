@@ -1,11 +1,13 @@
-import Foundation
-
 public struct Bishop {
 	public let color: Color
 	public let position: Position
 }
 
 extension Bishop: Piece {
+	public static var binaryRepresentation: UInt8 {
+		0b100
+	}
+
 	public var representation: String {
 		switch self.color {
 		case .black: "♗"
@@ -13,7 +15,7 @@ extension Bishop: Piece {
 		}
 	}
 
-	public var value: Int {
+	public static var value: Int {
 		3
 	}
 

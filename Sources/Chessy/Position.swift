@@ -1,5 +1,3 @@
-import Foundation
-
 public protocol Positionable {
 	var position: Position { get }
 }
@@ -19,8 +17,10 @@ public struct Position {
 	static let bound = 8
 
 	public init(rank: Int, file: Int) {
-		assert(0 <= rank && rank < Self.bound)
-		assert(0 <= file && file < Self.bound)
+		precondition(
+			0 <= rank && rank < Self.bound, "rank \(rank) out of bounds [0, \(Self.bound))")
+		precondition(
+			0 <= file && file < Self.bound, "file \(file) out of bounds [0, \(Self.bound))")
 
 		self.rank = rank
 		self.file = file

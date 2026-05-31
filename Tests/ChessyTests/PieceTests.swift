@@ -9,8 +9,8 @@ import Testing
 		let board = try ChessBoard.parseFEN(boardState)
 
 		let kingPos = try Position(algebraicNotation: "d8")
-		let kingSquare = board.fetchFromPos(pos: kingPos)
-		let kingPiece = try #require(kingSquare.piece)
+		let kingSquare = board[kingPos].asPiece(kingPos)
+		let kingPiece = try #require(kingSquare)
 		#expect(kingPiece.identifier == "k")
 
 		let validMovesFromPos = try Position.generateMultiple("e8", "f8", "g8")
@@ -18,8 +18,8 @@ import Testing
 		#expect(horizontalMoves == validMovesFromPos)
 
 		let knightPos = try Position(algebraicNotation: "d5")
-		let knightSquare = board.fetchFromPos(pos: knightPos)
-		let knightPiece = try #require(knightSquare.piece)
+		let knightSquare = board[knightPos].asPiece(knightPos)
+		let knightPiece = try #require(knightSquare)
 		#expect(knightPiece.identifier == "N")
 
 		let validKnightMoves = try Position.generateMultiple("b5", "c5")
@@ -32,14 +32,14 @@ import Testing
 		let board = try ChessBoard.parseFEN(boardState)
 
 		let bishopPos = try Position(algebraicNotation: "e7")
-		let bishopPiece = try #require(board.fetchFromPos(pos: bishopPos).piece)
+		let bishopPiece = try #require(board[bishopPos].asPiece(bishopPos))
 		#expect(bishopPiece.identifier == "B")
 		let validVerticalBishopMoves = try Position.generateMultiple("e8", "e6")
 		let projectBishopMoves = castVertical(from: bishopPos, chessBoard: board)
 		#expect(validVerticalBishopMoves == projectBishopMoves)
 
 		let knightPos = try Position(algebraicNotation: "d5")
-		let knightPiece = try #require(board.fetchFromPos(pos: knightPos).piece)
+		let knightPiece = try #require(board[knightPos].asPiece(knightPos))
 		#expect(knightPiece.identifier == "N")
 		let validVerticalKnightMoves = try Position.generateMultiple("d7", "d6", "d4")
 		let projectKnightMoves = castVertical(from: knightPos, chessBoard: board)
@@ -63,7 +63,7 @@ import Testing
 		let board = try ChessBoard.parseFEN(boardState)
 
 		let whiteRookPos = try Position(algebraicNotation: "c5")
-		let whiteRook = try #require(board.fetchFromPos(pos: whiteRookPos).piece)
+		let whiteRook = try #require(board[whiteRookPos].asPiece(whiteRookPos))
 		#expect(whiteRook.identifier == "R")
 		let validRookMoves = Set(try Position.generateMultiple("c8", "c7", "c6", "c4", "c3", "b5"))
 		let projectedRookMoves = Set(whiteRook.allowedMoves(board: board))
@@ -74,7 +74,7 @@ import Testing
 		let board = try ChessBoard.parseFEN(boardState)
 
 		let whiteBishopPos = try Position(algebraicNotation: "e7")
-		let whiteBishop = try #require(board.fetchFromPos(pos: whiteBishopPos).piece)
+		let whiteBishop = try #require(board[whiteBishopPos].asPiece(whiteBishopPos))
 		#expect(whiteBishop.identifier == "B")
 		let validBishopMoves = Set(try Position.generateMultiple("d8", "f8", "d6", "f6"))
 		let projectedBishopMoves = Set(whiteBishop.allowedMoves(board: board))

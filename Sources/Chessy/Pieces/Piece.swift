@@ -2,7 +2,9 @@ public protocol Piece: Positionable {
 	var color: Color { get }
 	var identifier: Character { get }
 	var representation: String { get }
-	var value: Int { get }
+
+	static var binaryRepresentation: UInt8 { get }
+	static var value: Int { get }
 
 	func allowedMoves(board: ChessBoard) -> [Position]
 }
@@ -54,7 +56,7 @@ func colorLetter(char: String, color: Color) -> Character {
 
 func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
 	var positions: [Position] = .init()
-	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
+	let color = chessBoard[pos].color
 
 	let rank = pos.position.rank
 	var runningFile = pos.position.file - 1
@@ -62,8 +64,8 @@ func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Po
 		defer { runningFile -= 1 }
 
 		let newPos = Position(rank: rank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: newPos)
-		if appendPos(moves: &positions, square: square, myColor: color) {
+		let simplePiece = chessBoard[newPos]
+		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
 			break
 		}
 	}
@@ -73,8 +75,8 @@ func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Po
 		defer { runningFile += 1 }
 
 		let newPos = Position(rank: rank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: newPos)
-		if appendPos(moves: &positions, square: square, myColor: color) {
+		let simplePiece = chessBoard[newPos]
+		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
 			break
 		}
 	}
@@ -85,7 +87,7 @@ func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Po
 
 func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
 	var positions: [Position] = .init()
-	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
+	let color = chessBoard[pos].color
 
 	let file = pos.position.file
 	var runningRank = pos.position.rank - 1
@@ -93,8 +95,8 @@ func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 		defer { runningRank -= 1 }
 
 		let newPos = Position(rank: runningRank, file: file)
-		let square = chessBoard.fetchFromPos(pos: newPos)
-		if appendPos(moves: &positions, square: square, myColor: color) {
+		let simplePiece = chessBoard[newPos]
+		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
 			break
 		}
 	}
@@ -104,8 +106,8 @@ func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 		defer { runningRank += 1 }
 
 		let newPos = Position(rank: runningRank, file: file)
-		let square = chessBoard.fetchFromPos(pos: newPos)
-		if appendPos(moves: &positions, square: square, myColor: color) {
+		let simplePiece = chessBoard[newPos]
+		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
 			break
 		}
 	}
@@ -115,7 +117,7 @@ func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 }
 
 func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
-	let color = chessBoard.fetchFromPos(pos: pos).piece?.color
+	let color = chessBoard[pos].color
 
 	// left-top to right-bottom
 	var positionsLR: [Position] = .init()
@@ -128,8 +130,8 @@ func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 		}
 
 		let pos = Position(rank: runningRank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: pos)
-		if appendPos(moves: &positionsLR, square: square, myColor: color) {
+		let simplePiece = chessBoard[pos]
+		if appendPos(moves: &positionsLR, simplePiece: simplePiece, pos: pos, myColor: color) {
 			break
 		}
 	}
@@ -143,8 +145,8 @@ func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 		}
 
 		let pos = Position(rank: runningRank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: pos)
-		if appendPos(moves: &positionsLR, square: square, myColor: color) {
+		let simplePiece = chessBoard[pos]
+		if appendPos(moves: &positionsLR, simplePiece: simplePiece, pos: pos, myColor: color) {
 			break
 		}
 	}
@@ -161,8 +163,8 @@ func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 		}
 
 		let pos = Position(rank: runningRank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: pos)
-		if appendPos(moves: &positionsBT, square: square, myColor: color) {
+		let simplePiece = chessBoard[pos]
+		if appendPos(moves: &positionsBT, simplePiece: simplePiece, pos: pos, myColor: color) {
 			break
 		}
 	}
@@ -174,9 +176,12 @@ func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 			runningFile += 1
 			runningRank += 1
 		}
-		let newPos = Position(rank: runningRank, file: runningFile)
-		let square = chessBoard.fetchFromPos(pos: newPos)
-		if appendPos(moves: &positionsBT, square: square, myColor: color) { break }
+
+		let pos = Position(rank: runningRank, file: runningFile)
+		let simplePiece = chessBoard[pos]
+		if appendPos(moves: &positionsBT, simplePiece: simplePiece, pos: pos, myColor: color) {
+			break
+		}
 	}
 	positionsBT.sort(by: { p1, p2 in p1.rank > p2.rank })
 
@@ -184,16 +189,18 @@ func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Posi
 	return positions
 }
 
-func appendPos(moves: inout [Position], square: Square, myColor: Color?) -> Bool {
-	let newPos = square.position
-	guard let squareColor = square.piece?.color else {
-		moves.append(newPos)
+func appendPos(
+	moves: inout [Position], simplePiece: SimplePiece, pos: Position, myColor: Color?
+) -> Bool {
+	let piece = simplePiece.asPiece(pos)
+	guard let pieceColor = piece?.color else {
+		moves.append(pos)
 		return false
 	}
 
 	if let lookedColor = myColor {
-		if lookedColor != squareColor {
-			moves.append(newPos)
+		if lookedColor != pieceColor {
+			moves.append(pos)
 		}
 		return true
 	}
