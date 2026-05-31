@@ -54,6 +54,12 @@ extension Position {
 		self.rank = Int(rankC - 1)
 	}
 
+	static func isValid(rank: Int, file: Int) -> Bool {
+		let rankValid = 0 <= rank && Position.bound > rank
+		let fileValid = 0 <= file && Position.bound > file
+		return rankValid && fileValid
+	}
+
 	public static func generateMultiple(_ notations: String...) throws -> [Position] {
 		let positions = try notations.map { try Position(algebraicNotation: $0) }
 		return positions

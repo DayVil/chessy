@@ -54,156 +54,69 @@ func colorLetter(char: String, color: Color) -> Character {
 	return Character(char)
 }
 
-func castHorizontal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
-	var positions: [Position] = .init()
-	let color = chessBoard[pos].color
-
-	let rank = pos.position.rank
-	var runningFile = pos.position.file - 1
-	while 0 <= runningFile {
-		defer { runningFile -= 1 }
-
-		let newPos = Position(rank: rank, file: runningFile)
-		let simplePiece = chessBoard[newPos]
-		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
-			break
-		}
+func castHorizontal(from piece: some Piece, chessBoard: ChessBoard) -> [Position] {
+	return [(-1, 0), (1, 0)].flatMap { dx, dy in
+		let horizontalRay = ray(from: piece, dx: dx, dy: dy)
+		let res = scan(along: horizontalRay, on: chessBoard, myColor: piece.color)
+		return res
 	}
-
-	runningFile = pos.position.file + 1
-	while runningFile < Position.bound {
-		defer { runningFile += 1 }
-
-		let newPos = Position(rank: rank, file: runningFile)
-		let simplePiece = chessBoard[newPos]
-		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
-			break
-		}
-	}
-
-	positions.sort(by: { p1, p2 in p1.file < p2.file })
-	return positions
 }
 
-func castVertical<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
-	var positions: [Position] = .init()
-	let color = chessBoard[pos].color
-
-	let file = pos.position.file
-	var runningRank = pos.position.rank - 1
-	while 0 <= runningRank {
-		defer { runningRank -= 1 }
-
-		let newPos = Position(rank: runningRank, file: file)
-		let simplePiece = chessBoard[newPos]
-		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
-			break
-		}
+func castVertical(from piece: some Piece, chessBoard: ChessBoard) -> [Position] {
+	return [(0, 1), (0, -1)].flatMap { dx, dy in
+		let verticalRay = ray(from: piece, dx: dx, dy: dy)
+		let res = scan(along: verticalRay, on: chessBoard, myColor: piece.color)
+		return res
 	}
-
-	runningRank = pos.position.rank + 1
-	while runningRank < Position.bound {
-		defer { runningRank += 1 }
-
-		let newPos = Position(rank: runningRank, file: file)
-		let simplePiece = chessBoard[newPos]
-		if appendPos(moves: &positions, simplePiece: simplePiece, pos: newPos, myColor: color) {
-			break
-		}
-	}
-
-	positions.sort(by: { p1, p2 in p1.rank > p2.rank })
-	return positions
 }
 
-func castDiagonal<T: Positionable>(from pos: T, chessBoard: ChessBoard) -> [Position] {
-	let color = chessBoard[pos].color
-
-	// left-top to right-bottom
-	var positionsLR: [Position] = .init()
-	var runningRank = pos.position.rank + 1
-	var runningFile = pos.position.file - 1
-	while runningFile < Position.bound && runningFile >= 0 {
-		defer {
-			runningFile -= 1
-			runningRank += 1
-		}
-
-		let pos = Position(rank: runningRank, file: runningFile)
-		let simplePiece = chessBoard[pos]
-		if appendPos(moves: &positionsLR, simplePiece: simplePiece, pos: pos, myColor: color) {
-			break
-		}
+func castDiagonal(from piece: some Piece, chessBoard: ChessBoard) -> [Position] {
+	return [(-1, 1), (1, -1), (-1, -1), (1, 1)].flatMap { dx, dy in
+		let horizontalRay = ray(from: piece, dx: dx, dy: dy)
+		let res = scan(along: horizontalRay, on: chessBoard, myColor: piece.color)
+		return res
 	}
-
-	runningRank = pos.position.rank - 1
-	runningFile = pos.position.file + 1
-	while 0 <= runningFile && runningFile < Position.bound {
-		defer {
-			runningFile += 1
-			runningRank -= 1
-		}
-
-		let pos = Position(rank: runningRank, file: runningFile)
-		let simplePiece = chessBoard[pos]
-		if appendPos(moves: &positionsLR, simplePiece: simplePiece, pos: pos, myColor: color) {
-			break
-		}
-	}
-	positionsLR.sort(by: { p1, p2 in p1.file < p2.file })
-
-	// left-bottom to right-top
-	var positionsBT: [Position] = .init()
-	runningRank = pos.position.rank - 1
-	runningFile = pos.position.file - 1
-	while 0 <= runningRank && 0 <= runningFile {
-		defer {
-			runningFile -= 1
-			runningRank -= 1
-		}
-
-		let pos = Position(rank: runningRank, file: runningFile)
-		let simplePiece = chessBoard[pos]
-		if appendPos(moves: &positionsBT, simplePiece: simplePiece, pos: pos, myColor: color) {
-			break
-		}
-	}
-
-	runningRank = pos.position.rank + 1
-	runningFile = pos.position.file + 1
-	while runningRank < Position.bound && runningFile < Position.bound {
-		defer {
-			runningFile += 1
-			runningRank += 1
-		}
-
-		let pos = Position(rank: runningRank, file: runningFile)
-		let simplePiece = chessBoard[pos]
-		if appendPos(moves: &positionsBT, simplePiece: simplePiece, pos: pos, myColor: color) {
-			break
-		}
-	}
-	positionsBT.sort(by: { p1, p2 in p1.rank > p2.rank })
-
-	let positions = positionsLR + positionsBT
-	return positions
 }
 
-func appendPos(
-	moves: inout [Position], simplePiece: SimplePiece, pos: Position, myColor: Color?
-) -> Bool {
-	let piece = simplePiece.asPiece(pos)
-	guard let pieceColor = piece?.color else {
-		moves.append(pos)
-		return false
-	}
+enum ScanResult {
+	case empty  // square is free, keep scanning
+	case capture  // enemy piece, append and stop
+	case blocked  // friendly piece, stop without appending
+}
 
-	if let lookedColor = myColor {
-		if lookedColor != pieceColor {
-			moves.append(pos)
+func scanSquare(_ pos: Position, on board: ChessBoard, myColor: Color) -> ScanResult {
+	guard let piece = board[pos].asPiece(pos) else { return .empty }
+	return piece.color == myColor ? .blocked : .capture
+}
+
+func scan<S: Sequence<Position>>(
+	along positions: S,
+	on board: ChessBoard,
+	myColor: Color
+) -> [Position] {
+	var result: [Position] = []
+	for pos in positions {
+		switch scanSquare(pos, on: board, myColor: myColor) {
+		case .empty: result.append(pos)
+		case .capture:
+			result.append(pos)
+			return result
+		case .blocked: return result
 		}
-		return true
 	}
+	return result
+}
 
-	return false
+func ray(from start: some Positionable, dx: Int, dy: Int) -> AnySequence<Position> {
+	let start = start.position
+	return AnySequence(
+		sequence(first: start) { pos in
+			let newRank = pos.rank + dy
+			let newFile = pos.file + dx
+			guard Position.isValid(rank: newRank, file: newFile) else {
+				return nil
+			}
+			let next = Position(rank: newRank, file: newFile)
+			return next
+		}.dropFirst())
 }

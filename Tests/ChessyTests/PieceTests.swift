@@ -14,8 +14,8 @@ import Testing
 		#expect(kingPiece.identifier == "k")
 
 		let validMovesFromPos = try Position.generateMultiple("e8", "f8", "g8")
-		let horizontalMoves = castHorizontal(from: kingPiece.position, chessBoard: board)
-		#expect(horizontalMoves == validMovesFromPos)
+		let horizontalMoves = castHorizontal(from: kingPiece, chessBoard: board)
+		#expect(Set(horizontalMoves) == Set(validMovesFromPos))
 
 		let knightPos = try Position(algebraicNotation: "d5")
 		let knightSquare = board[knightPos].asPiece(knightPos)
@@ -24,8 +24,8 @@ import Testing
 
 		let validKnightMoves = try Position.generateMultiple("b5", "c5")
 		let projectedKnightHorizontalMoves = castHorizontal(
-			from: knightPiece.position, chessBoard: board)
-		#expect(validKnightMoves == projectedKnightHorizontalMoves)
+			from: knightPiece, chessBoard: board)
+		#expect(Set(validKnightMoves) == Set(projectedKnightHorizontalMoves))
 	}
 
 	@Test func castingVerticalLineTest() async throws {
@@ -35,15 +35,15 @@ import Testing
 		let bishopPiece = try #require(board[bishopPos].asPiece(bishopPos))
 		#expect(bishopPiece.identifier == "B")
 		let validVerticalBishopMoves = try Position.generateMultiple("e8", "e6")
-		let projectBishopMoves = castVertical(from: bishopPos, chessBoard: board)
-		#expect(validVerticalBishopMoves == projectBishopMoves)
+		let projectBishopMoves = castVertical(from: bishopPiece, chessBoard: board)
+		#expect(Set(validVerticalBishopMoves) == Set(projectBishopMoves))
 
 		let knightPos = try Position(algebraicNotation: "d5")
 		let knightPiece = try #require(board[knightPos].asPiece(knightPos))
 		#expect(knightPiece.identifier == "N")
 		let validVerticalKnightMoves = try Position.generateMultiple("d7", "d6", "d4")
-		let projectKnightMoves = castVertical(from: knightPos, chessBoard: board)
-		#expect(validVerticalKnightMoves == projectKnightMoves)
+		let projectKnightMoves = castVertical(from: knightPiece, chessBoard: board)
+		#expect(Set(validVerticalKnightMoves) == Set(projectKnightMoves))
 	}
 }
 
