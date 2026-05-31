@@ -66,21 +66,7 @@ extension ChessBoard: CustomStringConvertible {
 	public var description: String {
 		let pieceSymbol: (Square) -> String = { square in
 			guard let piece = square.piece else { return "·" }
-			switch (piece, piece.color) {
-			case (is Rook, .white): return "♜"
-			case (is Knight, .white): return "♞"
-			case (is Bishop, .white): return "♝"
-			case (is Queen, .white): return "♛"
-			case (is King, .white): return "♚"
-			case (is Pawn, .white): return "♟"
-			case (is Rook, .black): return "♖"
-			case (is Knight, .black): return "♘"
-			case (is Bishop, .black): return "♗"
-			case (is Queen, .black): return "♕"
-			case (is King, .black): return "♔"
-			case (is Pawn, .black): return "♙"
-			default: return "?"
-			}
+			return piece.representation
 		}
 
 		var lines: [String] = ["  a b c d e f g h"]

@@ -6,6 +6,13 @@ public struct Pawn {
 }
 
 extension Pawn: Piece {
+	public var representation: String {
+		switch self.color {
+		case .black: "♙"
+		case .white: "♟"
+		}
+	}
+
 	public var value: Int {
 		1
 	}

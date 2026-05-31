@@ -1,6 +1,7 @@
 public protocol Piece: Positionable {
 	var color: Color { get }
 	var identifier: Character { get }
+	var representation: String { get }
 	var value: Int { get }
 
 	func allowedMoves(board: ChessBoard) -> [Position]

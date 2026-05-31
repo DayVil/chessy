@@ -6,6 +6,13 @@ public struct Queen {
 }
 
 extension Queen: Piece {
+	public var representation: String {
+		switch self.color {
+		case .black: "♕"
+		case .white: "♛"
+		}
+	}
+
 	public var value: Int {
 		9
 	}

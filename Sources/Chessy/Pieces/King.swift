@@ -6,6 +6,13 @@ public struct King {
 }
 
 extension King: Piece {
+	public var representation: String {
+		switch self.color {
+		case .black: "♔"
+		case .white: "♚"
+		}
+	}
+
 	public var value: Int {
 		Int.max
 	}
